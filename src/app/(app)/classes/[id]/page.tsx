@@ -1,8 +1,8 @@
-// 编辑工单（npm run gen:entity 生成，可改）。
+// 编辑课程（npm run gen:entity 生成，可改）。
 import { notFound } from 'next/navigation'
 import { EntityForm } from '@/kit/crud/entity-form'
 import { PageHeader } from '@/kit/shell/page-header'
-import { ticketsCrud as crud } from '@/server/entities/tickets'
+import { classesCrud as crud } from '@/server/entities/classes'
 import { updateAction } from '../actions'
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -11,7 +11,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!row) notFound()
   return (
     <>
-      <PageHeader title="编辑工单" />
+      <PageHeader title="编辑课程" />
       <EntityForm spec={crud.spec} action={updateAction.bind(null, id)} values={row} />
     </>
   )

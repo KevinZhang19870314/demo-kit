@@ -1,43 +1,37 @@
-// 概览：上面的数字实时查数据库，趋势图和动态用演示数据。
-import { count, eq, sum } from 'drizzle-orm'
-import { CrownIcon, TicketIcon, UsersIcon, WalletIcon } from 'lucide-react'
+// 总览：数字实时查数据库。
+import { and, count, eq, gte, lte } from 'drizzle-orm'
+import { CalendarCheckIcon, ClockAlertIcon, UserPlusIcon, UsersIcon } from 'lucide-react'
 import { StatCards } from '@/blocks/app/stat-cards'
-import { Timeline } from '@/blocks/app/timeline'
-import { TrendChart } from '@/blocks/app/trend-chart'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { db } from '@/kit/db'
 import { PageHeader } from '@/kit/shell/page-header'
-import { monthlyRevenue, recentActivity } from '@/data/dashboard'
-import { customers, tickets } from '@/server/db/schema'
+import { classes, enrollments, members } from '@/server/db/schema'
+
+const ymd = (d: Date) => d.toISOString().slice(0, 10)
 
 export default async function DashboardPage() {
   const d = await db()
-  const [[c], [vip], [open], [total]] = await Promise.all([
-    d.select({ n: count() }).from(customers),
-    d.select({ n: count() }).from(customers).where(eq(customers.level, 'vip')),
-    d.select({ n: count() }).from(tickets).where(eq(tickets.status, 'todo')),
-    d.select({ s: sum(customers.amount) }).from(customers),
+  // 按北京时间计算今天和本月
+  const now = new Date(Date.now() + 8 * 3600 * 1000)
+  const today = ymd(now)
+  const monthStart = `${today.slice(0, 7)}-01`
+  const in7 = ymd(new Date(now.getTime() + 7 * 86400 * 1000))
+  const [[added], [active], [expiring], [upcoming], [booked]] = await Promise.all([
+    d.select({ n: count() }).from(members).where(gte(members.joinedAt, monthStart)),
+    d.select({ n: count() }).from(members).where(gte(members.expiresAt, today)),
+    d.select({ n: count() }).from(members).where(and(gte(members.expiresAt, today), lte(members.expiresAt, in7))),
+    d.select({ n: count() }).from(classes).where(gte(classes.classDate, today)),
+    d.select({ n: count() }).from(enrollments).innerJoin(classes, eq(enrollments.classId, classes.id)).where(gte(classes.classDate, today)),
   ])
-  const money = Number(total?.s ?? 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   return (
     <>
-      <PageHeader title="概览" description="客户与工单的整体情况。" />
+      <PageHeader title="总览" description={`燃力健身 · ${today.slice(0, 4)} 年 ${Number(today.slice(5, 7))} 月的经营情况。`} />
       <div className="flex flex-col gap-6">
         <StatCards items={[
-          { label: '客户总数', value: String(c.n), icon: UsersIcon, change: '+8.2%', hint: '较上月' },
-          { label: 'VIP 客户', value: String(vip.n), icon: CrownIcon },
-          { label: '待处理工单', value: String(open.n), icon: TicketIcon, change: '-2', trend: 'down', hint: '较昨天' },
-          { label: '累计成交额', value: `¥ ${money}`, icon: WalletIcon },
+          { label: '本月新增会员', value: String(added.n), icon: UserPlusIcon, hint: `自 ${Number(today.slice(5, 7))} 月 1 日起` },
+          { label: '有效会员', value: String(active.n), icon: UsersIcon, hint: '会员卡未到期' },
+          { label: '7 天内到期', value: String(expiring.n), icon: ClockAlertIcon, hint: '需要提醒续卡' },
+          { label: '未来课程', value: String(upcoming.n), icon: CalendarCheckIcon, hint: `共 ${booked.n} 人次报名` },
         ]} />
-        <div className="grid gap-6 xl:grid-cols-3">
-          <div className="xl:col-span-2">
-            <TrendChart title="近 6 个月" description="成交额（万元）与新增客户数" data={monthlyRevenue} series={[{ key: '成交额', label: '成交额' }, { key: '新增客户', label: '新增客户' }]} />
-          </div>
-          <Card>
-            <CardHeader><CardTitle>最新动态</CardTitle></CardHeader>
-            <CardContent><Timeline items={recentActivity} /></CardContent>
-          </Card>
-        </div>
       </div>
     </>
   )
