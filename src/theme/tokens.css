@@ -12,3 +12,38 @@
 :root {
   /* 例：--primary: oklch(0.6 0.15 155); */
 }
+
+/* 深色模式：APP_THEME=dark 时根节点带 .dark，套用下面这组颜色（保持品牌蓝主色）。 */
+.dark {
+  --background: oklch(0.145 0.02 264.5);
+  --foreground: oklch(0.967 0.003 264.542);
+  --card: oklch(0.205 0.025 264.5);
+  --card-foreground: oklch(0.967 0.003 264.542);
+  --popover: oklch(0.205 0.025 264.5);
+  --popover-foreground: oklch(0.967 0.003 264.542);
+  --primary: oklch(0.623 0.214 259.815);
+  --primary-foreground: oklch(0.145 0.02 264.5);
+  --secondary: oklch(0.274 0.03 264.5);
+  --secondary-foreground: oklch(0.967 0.003 264.542);
+  --muted: oklch(0.274 0.03 264.5);
+  --muted-foreground: oklch(0.707 0.022 261.325);
+  --accent: oklch(0.31 0.05 262);
+  --accent-foreground: oklch(0.967 0.003 264.542);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.623 0.214 259.815);
+  --chart-1: oklch(0.623 0.214 259.815);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0.025 264.5);
+  --sidebar-foreground: oklch(0.967 0.003 264.542);
+  --sidebar-primary: oklch(0.623 0.214 259.815);
+  --sidebar-primary-foreground: oklch(0.145 0.02 264.5);
+  --sidebar-accent: oklch(0.31 0.05 262);
+  --sidebar-accent-foreground: oklch(0.967 0.003 264.542);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.623 0.214 259.815);
+}
