@@ -1,8 +1,8 @@
 // 续费价格（可改）：金额单位元。months 是续费后会员卡延长的月数。
 export const renewalPlans = {
-  month: { label: '月卡', amount: '299.00', months: 1 },
-  quarter: { label: '季卡', amount: '799.00', months: 3 },
-  year: { label: '年卡', amount: '2599.00', months: 12 },
+  month: { label: '月卡', amount: '199.00', months: 1 },
+  quarter: { label: '季卡', amount: '499.00', months: 3 },
+  year: { label: '年卡', amount: '1799.00', months: 12 },
 } as const
 
 export type RenewalPlan = keyof typeof renewalPlans
